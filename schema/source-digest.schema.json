@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "AI Yearbook source digest",
-  "description": "One file per source, written by an explorer to .yearbook/digests/<source_id>.json. Metric definitions are in references/analysis-guide.md. scripts/merge.py reads these files.",
+  "description": "One file per source, written by an explorer to .yearbook/digests/<source_id>.json. The counts are strictly defined (references/analysis-guide.md) because totals and the persona type depend on them. Everything under \"material\" (themes, observations, extras, samples, notes_for_writer) is free-form: hand over whatever is specific and interesting about this person.",
   "type": "object",
   "required": [
     "source_id",
@@ -19,7 +19,7 @@
     },
     "display_name": {
       "type": "string",
-      "description": "Name shown on the AI 分工 card, e.g. \"Claude Code\"."
+      "description": "Name shown on the cards, e.g. \"Claude Code\"."
     },
     "category": {
       "enum": [
@@ -61,7 +61,7 @@
       "required": [
         "conversations",
         "user_messages",
-        "user_chars",
+        "typed_chars",
         "night_messages",
         "short_messages",
         "pushback_messages",
@@ -75,11 +75,6 @@
         "user_messages": {
           "type": "integer",
           "minimum": 0
-        },
-        "user_chars": {
-          "type": "integer",
-          "minimum": 0,
-          "description": "Capped at 2,000 characters per message."
         },
         "night_messages": {
           "type": "integer",
@@ -99,10 +94,22 @@
           "type": "integer",
           "minimum": 0
         },
+        "typed_chars": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Sum of yb_helpers.typed_units(text) over user messages: one per CJK character, one per Latin word, code and pastes excluded. Never len(text)."
+        },
         "tokens": {
           "type": "integer",
           "minimum": 0,
-          "description": "Optional. Input + output tokens, cache reads excluded."
+          "description": "Token usage. The tool's own recorded usage where it exists; a rough estimate for sources that record none."
+        },
+        "tokens_basis": {
+          "enum": [
+            "reported",
+            "estimated"
+          ],
+          "description": "reported = the tool's own numbers, taken as they are. estimated = yb_helpers.estimate_tokens over the text."
         }
       }
     },
@@ -154,7 +161,7 @@
         }
       },
       "maxItems": 10,
-      "description": "What the user types most."
+      "description": "What the user says most. count = messages that are the phrase or start with it, not messages that merely contain it."
     },
     "ai_catchphrases": {
       "type": "array",
@@ -175,7 +182,7 @@
         }
       },
       "maxItems": 5,
-      "description": "What the assistant says most. Omit when there is no assistant text."
+      "description": "What the assistant says most. count = replies that start with the phrase. Omit when there is no assistant text."
     },
     "projects": {
       "type": "array",
@@ -303,6 +310,70 @@
           }
         }
       }
+    },
+    "themes": {
+      "type": "array",
+      "description": "Suggested shape. What the person was working on or thinking about, and when.",
+      "items": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "period": {
+            "type": "string"
+          },
+          "evidence": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "observations": {
+      "type": "array",
+      "description": "Suggested shape. How this person works with an AI: specific claims with evidence.",
+      "items": {
+        "type": "object",
+        "properties": {
+          "claim": {
+            "type": "string"
+          },
+          "evidence": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "extras": {
+      "type": "array",
+      "description": "Any other measured number worth having. merge.py passes these through to facts.extras so cards may quote them.",
+      "items": {
+        "type": "object",
+        "required": [
+          "label",
+          "value"
+        ],
+        "properties": {
+          "label": {
+            "type": "string"
+          },
+          "value": {
+            "type": [
+              "string",
+              "number"
+            ]
+          },
+          "how": {
+            "type": "string",
+            "description": "A few words on how it was counted."
+          }
+        }
+      }
+    },
+    "notes_for_writer": {
+      "type": "string",
+      "description": "Free text for whoever designs the deck."
     }
-  }
+  },
+  "additionalProperties": true
 }

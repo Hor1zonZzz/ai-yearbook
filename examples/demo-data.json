@@ -15,13 +15,16 @@
     "totals": {
       "conversations": 1842,
       "user_messages": 14286,
-      "user_chars": 2964000,
+      "typed_chars": 412000,
       "active_days": 318,
       "longest_streak_days": 47,
       "thanks_messages": 64,
-      "pushback_messages": 325
+      "pushback_messages": 325,
+      "tokens": 1286000000,
+      "tokens_reported": 1240000000,
+      "tokens_estimated": 46000000
     },
-    "book_equivalent": "相当于 3.4 套《三体》",
+    "book_equivalent": "相当于 2.1 本《三体》第一部",
     "axes": {
       "night_pct": 14.8,
       "short_msg_pct": 61.5,
@@ -82,10 +85,6 @@
       {
         "phrase": "你再仔细想想",
         "count": 87
-      },
-      {
-        "phrase": "别废话直接给代码",
-        "count": 53
       }
     ],
     "ai_catchphrase": {
@@ -114,22 +113,282 @@
         "name": "payment-gateway",
         "days": 63
       }
+    },
+    "display": {
+      "user_messages": "14,286",
+      "conversations": "1,842",
+      "typed_chars": "41.2 万",
+      "active_days": "318",
+      "longest_streak_days": "47",
+      "sources": "5",
+      "tokens": "约 12.9 亿"
     }
   },
-  "copy": {
-    "persona_subtitle": "话很短，要求很高，睡得很晚。",
-    "bill_note": "296 万字，相当于 3.4 套《三体》。",
-    "map_note": "写码找本地的，聊天找网页的，谁也没闲着。",
-    "night_note": "锁修好了，咖啡馆没开。",
-    "phrase_note": "「帮我看看」318 次，「谢谢」64 次。",
-    "ai_phrase_note": "它说了 1,203 次「你说得对」，其中不少次你并不对。",
-    "projects_note": "47 个开头，9 个还在继续。开头本身也算数。",
-    "letter_title": "给 Lin 的年终留言",
-    "letter_body": "这一年你问得很快，改得很细。凌晨三点还在和并发锁较劲，转头又认真研究番茄炒蛋先放糖还是先放盐。你很少说谢谢，但每一个被你改到第五版的方案，最后都上线了。明年少熬一点夜，其余照旧。",
-    "tags": [
-      "凌晨在线",
-      "五版起步",
-      "番茄炒蛋"
-    ]
-  }
+  "cover": {
+    "subtitle": "话很短，要求很高，睡得很晚。"
+  },
+  "cards": [
+    {
+      "id": "title",
+      "name": "年度称号",
+      "blocks": [
+        {
+          "type": "lead",
+          "text": "看完你这一年，AI 想叫你"
+        },
+        {
+          "type": "big",
+          "text": "第五版先生",
+          "accent": true
+        },
+        {
+          "type": "rule"
+        },
+        {
+          "type": "list",
+          "items": [
+            "同一个方案平均改到第五版才放行",
+            "「不对，重写」说了 142 次，没有一次解释原因",
+            "凌晨三点改完，早上九点又推翻"
+          ]
+        }
+      ],
+      "note": "十六型里你是 NSMR · 凌晨总指挥"
+    },
+    {
+      "id": "bill",
+      "name": "年度账单",
+      "blocks": [
+        {
+          "type": "lead",
+          "text": "今年你对 AI 说了"
+        },
+        {
+          "type": "number",
+          "value": "14,286",
+          "unit": "条"
+        },
+        {
+          "type": "rows",
+          "items": [
+            [
+              "亲手敲的字",
+              "41.2 万字"
+            ],
+            [
+              "活跃",
+              "318 天 · 最长连续 47 天"
+            ],
+            [
+              "烧掉的 token",
+              "约 12.9 亿"
+            ],
+            [
+              "用过的 AI",
+              "5 个 · 最常用 Claude Code"
+            ],
+            [
+              "开过的项目",
+              "47 个 · 9 个还在动"
+            ]
+          ]
+        }
+      ],
+      "note": "41 万字里，有一半是在说「再来一版」。"
+    },
+    {
+      "id": "themes",
+      "name": "年度主线",
+      "blocks": [
+        {
+          "type": "lead",
+          "text": "今年你主要在忙"
+        },
+        {
+          "type": "rule"
+        },
+        {
+          "type": "small",
+          "text": "1 月 – 4 月"
+        },
+        {
+          "type": "heading",
+          "text": "把 Rust 学到能上线"
+        },
+        {
+          "type": "text",
+          "text": "从抄示例开始，四月已经在跟借用检查器讲道理。"
+        },
+        {
+          "type": "rule"
+        },
+        {
+          "type": "small",
+          "text": "5 月 – 9 月"
+        },
+        {
+          "type": "heading",
+          "text": "支付网关重构"
+        },
+        {
+          "type": "text",
+          "text": "全年最长的一场仗，并发锁那两周几乎没在零点前睡。"
+        },
+        {
+          "type": "rule"
+        },
+        {
+          "type": "small",
+          "text": "10 月 – 12 月"
+        },
+        {
+          "type": "heading",
+          "text": "第一个自己的开源项目"
+        },
+        {
+          "type": "text",
+          "text": "第一次不是为了交差在写代码，改得比上班还狠。"
+        }
+      ],
+      "note": "上半年在学，下半年在扛，最后三个月才开始为自己做。"
+    },
+    {
+      "id": "phrases",
+      "name": "年度口头禅",
+      "blocks": [
+        {
+          "type": "lead",
+          "text": "今年你对 AI 说得最多的一句"
+        },
+        {
+          "type": "big",
+          "text": "帮我看看"
+        },
+        {
+          "type": "number",
+          "value": "318",
+          "unit": "次"
+        },
+        {
+          "type": "rule"
+        },
+        {
+          "type": "lead",
+          "text": "AI 对你说得最多的一句"
+        },
+        {
+          "type": "big",
+          "text": "你说得对"
+        },
+        {
+          "type": "number",
+          "value": "1,203",
+          "unit": "次"
+        }
+      ],
+      "note": "你负责挑毛病，它负责说你说得对。"
+    },
+    {
+      "id": "night",
+      "name": "深夜时刻",
+      "deco": "circle",
+      "blocks": [
+        {
+          "type": "lead",
+          "text": "今年最晚的一次"
+        },
+        {
+          "type": "number",
+          "value": "03:41"
+        },
+        {
+          "type": "text",
+          "text": "9 月 18 日 · 深夜消息占全年 14.8%"
+        },
+        {
+          "type": "rule"
+        },
+        {
+          "type": "small",
+          "text": "那时你在聊"
+        },
+        {
+          "type": "heading",
+          "text": "支付网关的并发锁，以及要不要去云南开咖啡馆",
+          "accent": false
+        }
+      ],
+      "note": "锁修好了，咖啡馆没开。"
+    },
+    {
+      "id": "review",
+      "name": "AI 的评价",
+      "blocks": [
+        {
+          "type": "label",
+          "text": "最佩服你的一点"
+        },
+        {
+          "type": "heading",
+          "text": "你从不放过「差不多」"
+        },
+        {
+          "type": "text",
+          "text": "线上迁移那次，所有人都说可以了，你又让我们把回滚演练跑了第三遍。后来真的用上了。"
+        },
+        {
+          "type": "spacer"
+        },
+        {
+          "type": "rule"
+        },
+        {
+          "type": "label",
+          "text": "最想提醒你的一点"
+        },
+        {
+          "type": "heading",
+          "text": "你很少说到底哪里不对"
+        },
+        {
+          "type": "text",
+          "text": "142 次「重写」里，大多数只有这两个字。多说一句想要什么，第五版可以变成第二版。"
+        },
+        {
+          "type": "spacer"
+        }
+      ],
+      "note": "综合你 5 个 AI 的全年记录"
+    },
+    {
+      "id": "letter",
+      "name": "给你的留言",
+      "blocks": [
+        {
+          "type": "quotemark"
+        },
+        {
+          "type": "heading",
+          "text": "给 Lin 的年终留言",
+          "accent": false
+        },
+        {
+          "type": "text",
+          "size": "l",
+          "text": "这一年你问得很快，改得很细。凌晨三点还在和并发锁较劲，转头又认真研究番茄炒蛋先放糖还是先放盐。你很少说谢谢，但每一个被你改到第五版的方案，最后都上线了。明年少熬一点夜，其余照旧。"
+        },
+        {
+          "type": "spacer"
+        },
+        {
+          "type": "tags",
+          "items": [
+            "凌晨在线",
+            "五版起步",
+            "番茄炒蛋"
+          ]
+        }
+      ]
+    }
+  ]
 }

@@ -24,6 +24,10 @@ This is where most miscounts come from. See "What counts as a user message" in `
 - **Codex CLI**: the first user items of a session are often injected blocks such as `<environment_context>` or `<user_instructions>`.
 - **Antigravity**: user text is wrapped in `<USER_REQUEST>`, followed by `<ADDITIONAL_METADATA>` blocks to strip.
 
+## Token usage
+
+These tools record usage themselves; take their numbers (see "tokens" in `analysis-guide.md`). Usage normally sits on the assistant records, as a `usage` object or a token-count event, and some tools also keep a ready-made stats or usage file next to the sessions. Look for one before adding up transcripts: a tool that deletes old transcripts may still keep the year's totals.
+
 ## Projects
 
 For tools that record a working directory, that directory is the project. Use only its last path segment as the name. Claude Code's project-slug folder name is the path with separators replaced; prefer the `cwd` field inside the records.

@@ -5,8 +5,8 @@ Merge per-source digests into one yearbook data file.
     python3 scripts/merge.py .yearbook/digests -o .yearbook/yearbook-data.json
 
 Every number in the final cards comes from here, so nothing is estimated by a
-model. If the output file already exists, its "copy" block and owner name are
-kept, so re-running after adding a source does not wipe the written text.
+model. If the output file already exists, its cover, cards and owner name are
+kept, so re-running after adding a source does not wipe the designed deck.
 """
 
 import argparse
@@ -18,11 +18,18 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import _persona  # noqa: E402
 
-REQUIRED_COUNTS = ("conversations", "user_messages", "user_chars")
-COPY_KEYS = (
-    "persona_subtitle", "bill_note", "map_note", "night_note", "phrase_note",
-    "ai_phrase_note", "projects_note", "letter_title", "letter_body",
-)
+REQUIRED_COUNTS = ("conversations", "user_messages", "typed_chars")
+
+
+def cn(n: int) -> str:
+    """A number the way it reads on a card: 40,714 / 86.5 万 / 13.5 亿."""
+    if n >= 100_000_000:
+        return f"{n / 100_000_000:.1f}".rstrip("0").rstrip(".") + " 亿"
+    if n >= 1_000_000:
+        return f"{round(n / 10_000):,} 万"
+    if n >= 10_000:
+        return f"{n / 10_000:.1f}".rstrip("0").rstrip(".") + " 万"
+    return f"{n:,}"
 
 
 def fail(msg: str) -> None:
@@ -48,6 +55,10 @@ def load_digests(folder: Path) -> list:
         for key in REQUIRED_COUNTS:
             if not isinstance(counts.get(key), int):
                 problems.append(f"{path.name}: counts.{key} must be an integer")
+        if "typed_chars" not in counts and "user_chars" in counts:
+            problems.append(f"{path.name}: uses the old character count (user_chars = len of text), which "
+                            "overstates typing several times over. Recount as typed_chars with "
+                            "yb_helpers.typed_units (see references/analysis-guide.md)")
         if not isinstance(d.get("by_date"), dict):
             problems.append(f"{path.name}: by_date must be an object of YYYY-MM-DD -> count")
         elif sum(int(v or 0) for v in d["by_date"].values()) != counts.get("user_messages"):
@@ -149,6 +160,8 @@ def merge_phrases(digests: list, key: str) -> list:
 def book_equivalent(chars: int) -> str:
     if chars >= 440_000:
         return f"相当于 {chars / 880_000:.1f} 套《三体》"
+    if chars >= 150_000:
+        return f"相当于 {chars / 200_000:.1f} 本《三体》第一部"
     if chars >= 15_000:
         return f"相当于 {chars / 30_000:.1f} 本《小王子》"
     return ""
@@ -210,21 +223,29 @@ def main() -> int:
         "role_tag": str(d.get("role_tag") or ""),
     } for d in ordered]
 
+    reported = sum(int(d["counts"].get("tokens") or 0) for d in digests
+                   if d["counts"].get("tokens_basis") == "reported")
+    estimated = sum(int(d["counts"].get("tokens") or 0) for d in digests
+                    if d["counts"].get("tokens_basis") == "estimated")
     totals = {
         "conversations": total("conversations"),
         "user_messages": messages,
-        "user_chars": total("user_chars"),
+        "typed_chars": total("typed_chars"),
         "active_days": len(days),
         "longest_streak_days": longest_streak(days),
         "thanks_messages": total("thanks_messages"),
         "pushback_messages": total("pushback_messages"),
     }
-    if any(d["counts"].get("tokens") for d in digests):
-        totals["tokens"] = total("tokens")
-
+    if reported or estimated:
+        # Reported = the tools' own usage numbers, taken as they are. Estimated =
+        # a rough count from text for sources that record none. Never mix them
+        # up on a card: a total that includes any estimate is "约".
+        totals["tokens"] = reported + estimated
+        totals["tokens_reported"] = reported
+        totals["tokens_estimated"] = estimated
     facts = {
         "totals": totals,
-        "book_equivalent": book_equivalent(totals["user_chars"]),
+        "book_equivalent": book_equivalent(totals["typed_chars"]),
         "axes": {
             "night_pct": pct(total("night_messages"), messages),
             "short_msg_pct": pct(total("short_messages"), messages),
@@ -253,6 +274,28 @@ def main() -> int:
     if projects:
         facts["projects"] = projects
 
+    # Anything else an explorer measured for this person. Free-form, but every
+    # entry came out of a script, so a card may quote it.
+    extras = []
+    for d in ordered:
+        for item in d.get("extras") or []:
+            if isinstance(item, dict) and item.get("label") and item.get("value") not in (None, ""):
+                extras.append({"source": d["display_name"], **item})
+    if extras:
+        facts["extras"] = extras
+
+    # The same numbers, already formatted, so nobody retypes digits onto a card.
+    facts["display"] = {
+        "user_messages": cn(messages),
+        "conversations": cn(totals["conversations"]),
+        "typed_chars": cn(totals["typed_chars"]),
+        "active_days": str(totals["active_days"]),
+        "longest_streak_days": str(totals["longest_streak_days"]),
+        "sources": str(len(sources)),
+    }
+    if "tokens" in totals:
+        facts["display"]["tokens"] = ("约 " if estimated else "") + cn(totals["tokens"])
+
     old = {}
     if args.output.is_file():
         try:
@@ -261,11 +304,7 @@ def main() -> int:
             backup = args.output.with_suffix(".broken.json")
             backup.write_bytes(args.output.read_bytes())
             warn(f"existing {args.output.name} is not valid JSON ({exc}); kept a copy at {backup.name}. "
-                 "Any copy written in it was NOT carried over: recover it from that file")
-    copy: dict = {key: "" for key in COPY_KEYS}
-    copy["tags"] = ["", "", ""]
-    copy.update({k: v for k, v in (old.get("copy") or {}).items() if v})
-
+                 "The cards written in it were NOT carried over: recover them from that file")
     persona = _persona.compute(facts["axes"])
     data = {
         "meta": {
@@ -276,7 +315,9 @@ def main() -> int:
         },
         "facts": facts,
         "persona": persona,
-        "copy": copy,
+        # Written by the agent: the cover line and the deck. Kept across re-merges.
+        "cover": old.get("cover") if isinstance(old.get("cover"), dict) else {"subtitle": ""},
+        "cards": old.get("cards") if isinstance(old.get("cards"), list) else [],
     }
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
@@ -287,11 +328,11 @@ def main() -> int:
     print(f"persona: {persona['code']} {persona['name']} ({' / '.join(persona['labels'])})")
     print(f"totals: {totals['conversations']:,} conversations, {messages:,} user messages, "
           f"{totals['active_days']} active days, {len(sources)} sources")
-    cards = ["cover", "bill", "map", "phrase"]
-    cards += [k for k, present in (("night", "late_night" in facts), ("ai", "ai_catchphrase" in facts),
-                                   ("projects", "projects" in facts)) if present]
-    print("cards with data: " + ", ".join(cards) + " (+ letter once copy is written)")
-    print("next: fill in meta.owner_name and the copy block, then run scripts/build.py")
+    if "tokens" in totals:
+        print(f"tokens: {facts['display']['tokens']} (reported by tools {cn(reported)}, estimated {cn(estimated)})")
+    print(f"extras from explorers: {len(extras)}")
+    print("next: set meta.owner_name, write cover.subtitle and design the cards "
+          "(references/design-guide.md), then run scripts/build.py")
     return 0
 
 

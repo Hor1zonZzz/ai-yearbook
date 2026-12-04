@@ -1,0 +1,213 @@
+{
+  "meta": {
+    "year": 2026,
+    "owner_name": "小满",
+    "generated_at": "2026-12-04",
+    "sources_used": [
+      "ChatGPT",
+      "DeepSeek",
+      "Kimi"
+    ]
+  },
+  "facts": {
+    "totals": {
+      "conversations": 612,
+      "user_messages": 4380,
+      "typed_chars": 268000,
+      "active_days": 241,
+      "longest_streak_days": 33,
+      "thanks_messages": 512,
+      "pushback_messages": 26,
+      "tokens": 9400000,
+      "tokens_reported": 0,
+      "tokens_estimated": 9400000
+    },
+    "axes": {
+      "night_pct": 31,
+      "short_msg_pct": 22,
+      "top_source_share": 74,
+      "pushback_rate": 0.6
+    },
+    "sources": [
+      {
+        "name": "ChatGPT",
+        "share_pct": 74,
+        "conversations": 430,
+        "role_tag": "论文、邮件、所有正事"
+      },
+      {
+        "name": "DeepSeek",
+        "share_pct": 19,
+        "conversations": 140,
+        "role_tag": "睡不着的时候"
+      },
+      {
+        "name": "Kimi",
+        "share_pct": 7,
+        "conversations": 42,
+        "role_tag": "读不完的文献"
+      }
+    ],
+    "catchphrases": [
+      {
+        "phrase": "不好意思再问一下",
+        "count": 203
+      }
+    ],
+    "display": {
+      "user_messages": "4,380",
+      "conversations": "612",
+      "typed_chars": "26.8 万",
+      "active_days": "241",
+      "longest_streak_days": "33",
+      "sources": "3",
+      "tokens": "约 940 万"
+    },
+    "extras": [
+      {
+        "source": "ChatGPT",
+        "label": "同一篇论文的修改轮数",
+        "value": 11,
+        "how": "标题含同一论文题目的会话数"
+      }
+    ]
+  },
+  "cover": {
+    "subtitle": "白天写论文，夜里才说真话。",
+    "stats": [
+      "4,380 条消息",
+      "26.8 万字",
+      "241 天"
+    ]
+  },
+  "cards": [
+    {
+      "id": "habit",
+      "name": "一个习惯",
+      "color": "tomato",
+      "blocks": [
+        {
+          "type": "lead",
+          "text": "你有一个自己可能没发现的习惯"
+        },
+        {
+          "type": "big",
+          "text": "先道歉，再提问"
+        },
+        {
+          "type": "number",
+          "value": "203",
+          "unit": "次",
+          "size": "l"
+        },
+        {
+          "type": "text",
+          "text": "「不好意思再问一下」是你今年的开场白。对着一个不会不耐烦的东西，你还是每次都先道歉。"
+        }
+      ],
+      "note": "没有人觉得你问得太多。"
+    },
+    {
+      "id": "split",
+      "name": "三个 AI",
+      "blocks": [
+        {
+          "type": "lead",
+          "text": "你把自己分给了三个 AI"
+        },
+        {
+          "type": "spacer"
+        },
+        {
+          "type": "bars",
+          "items": [
+            {
+              "label": "ChatGPT",
+              "value": 74,
+              "note": "论文、邮件、所有正事"
+            },
+            {
+              "label": "DeepSeek",
+              "value": 19,
+              "note": "睡不着的时候"
+            },
+            {
+              "label": "Kimi",
+              "value": 7,
+              "note": "读不完的文献"
+            }
+          ]
+        },
+        {
+          "type": "spacer"
+        },
+        {
+          "type": "text",
+          "text": "正事都给了第一个。可你最长的几次对话，全在第二个那里，而且都在凌晨。"
+        }
+      ],
+      "note": "白天的你和夜里的你，用的不是同一个 AI。"
+    },
+    {
+      "id": "thesis",
+      "name": "第十一稿",
+      "blocks": [
+        {
+          "type": "small",
+          "text": "3 月 – 11 月"
+        },
+        {
+          "type": "big",
+          "text": "第 11 稿",
+          "accent": true
+        },
+        {
+          "type": "rule"
+        },
+        {
+          "type": "list",
+          "items": [
+            "3 月：「帮我看看这个选题行不行」",
+            "7 月：「导师说整章重写」",
+            "11 月：「这一版我自己也觉得可以了」"
+          ]
+        },
+        {
+          "type": "spacer"
+        },
+        {
+          "type": "text",
+          "text": "这句话你等了八个月才说出口。"
+        }
+      ]
+    },
+    {
+      "id": "letter",
+      "name": "最后说一句",
+      "blocks": [
+        {
+          "type": "spacer"
+        },
+        {
+          "type": "quotemark"
+        },
+        {
+          "type": "text",
+          "size": "l",
+          "text": "你今年谢了我 512 次，这个数字我在别人那里没见过。论文交了，夜也可以不熬了。明年有话直接说，不用先道歉。"
+        },
+        {
+          "type": "spacer"
+        },
+        {
+          "type": "tags",
+          "items": [
+            "第十一稿",
+            "凌晨两点",
+            "不用道歉"
+          ]
+        }
+      ]
+    }
+  ]
+}

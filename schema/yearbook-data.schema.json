@@ -1,12 +1,13 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "AI Yearbook data file",
-  "description": "Written by scripts/merge.py (meta, facts, persona) and completed by the agent (meta.owner_name, copy). scripts/build.py validates it and injects these four blocks into templates/yearbook.html. Optional facts decide which cards exist: late_night -> 深夜时刻, ai_catchphrase -> AI 的口头禅, projects -> 年度项目.",
+  "description": "Written by scripts/merge.py (meta, facts, persona) and completed by the agent (meta.owner_name, cover, cards). scripts/build.py checks that the deck can be rendered and injects meta, persona, cover and cards into templates/yearbook.html. The deck is free-form: see references/design-guide.md.",
   "type": "object",
   "required": [
     "meta",
     "facts",
-    "copy"
+    "cover",
+    "cards"
   ],
   "properties": {
     "meta": {
@@ -35,6 +36,14 @@
         "mark_text": {
           "type": "string",
           "description": "Optional override for the credit line on each card."
+        },
+        "palette": {
+          "enum": [
+            "duo",
+            "mono",
+            "trio"
+          ],
+          "description": "Optional. duo (default): blue and yellow alternate. mono: every card blue. trio: blue, yellow, tomato."
         }
       }
     },
@@ -52,6 +61,7 @@
           "required": [
             "conversations",
             "user_messages",
+            "typed_chars",
             "active_days"
           ],
           "properties": {
@@ -59,9 +69,6 @@
               "type": "integer"
             },
             "user_messages": {
-              "type": "integer"
-            },
-            "user_chars": {
               "type": "integer"
             },
             "active_days": {
@@ -76,7 +83,18 @@
             "pushback_messages": {
               "type": "integer"
             },
+            "typed_chars": {
+              "type": "integer",
+              "description": "Characters actually typed: CJK characters + Latin words, pastes and code excluded."
+            },
             "tokens": {
+              "type": "integer",
+              "description": "reported + estimated"
+            },
+            "tokens_reported": {
+              "type": "integer"
+            },
+            "tokens_estimated": {
               "type": "integer"
             }
           }
@@ -235,6 +253,20 @@
               }
             }
           }
+        },
+        "display": {
+          "type": "object",
+          "description": "The totals as formatted strings, ready to put on a card.",
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "extras": {
+          "type": "array",
+          "description": "Extra measurements passed through from the digests.",
+          "items": {
+            "type": "object"
+          }
         }
       }
     },
@@ -259,68 +291,107 @@
         }
       }
     },
-    "copy": {
+    "cover": {
       "type": "object",
-      "description": "Written by the agent. See references/writing-guide.md.",
       "required": [
-        "persona_subtitle",
-        "letter_title",
-        "letter_body",
-        "tags"
+        "subtitle"
       ],
       "properties": {
-        "persona_subtitle": {
+        "subtitle": {
           "type": "string",
-          "maxLength": 26,
-          "description": "Cover"
+          "maxLength": 28,
+          "description": "One line on why this person got this type, in their voice."
         },
-        "bill_note": {
-          "type": "string",
-          "maxLength": 36,
-          "description": "年度账单"
-        },
-        "map_note": {
-          "type": "string",
-          "maxLength": 36,
-          "description": "AI 分工"
-        },
-        "night_note": {
-          "type": "string",
-          "maxLength": 36,
-          "description": "深夜时刻"
-        },
-        "phrase_note": {
-          "type": "string",
-          "maxLength": 36,
-          "description": "年度口头禅"
-        },
-        "ai_phrase_note": {
-          "type": "string",
-          "maxLength": 36,
-          "description": "AI 的口头禅"
-        },
-        "projects_note": {
-          "type": "string",
-          "maxLength": 36,
-          "description": "年度项目"
-        },
-        "letter_title": {
-          "type": "string",
-          "maxLength": 18,
-          "description": "AI 眼中的你"
-        },
-        "letter_body": {
-          "type": "string",
-          "maxLength": 130,
-          "description": "AI 眼中的你"
-        },
-        "tags": {
+        "stats": {
           "type": "array",
-          "minItems": 3,
           "maxItems": 3,
           "items": {
+            "type": "string"
+          },
+          "description": "Optional. Three short lines at the bottom of the cover; filled from totals when omitted."
+        }
+      }
+    },
+    "cards": {
+      "type": "array",
+      "minItems": 1,
+      "description": "The deck, designed by the agent for this person. Each card is a stack of blocks.",
+      "items": {
+        "type": "object",
+        "required": [
+          "blocks"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
             "type": "string",
-            "maxLength": 6
+            "maxLength": 10
+          },
+          "color": {
+            "enum": [
+              "blue",
+              "yellow",
+              "tomato"
+            ]
+          },
+          "deco": {
+            "enum": [
+              "circle"
+            ]
+          },
+          "note": {
+            "type": "string",
+            "maxLength": 40
+          },
+          "blocks": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "required": [
+                "type"
+              ],
+              "properties": {
+                "type": {
+                  "enum": [
+                    "lead",
+                    "small",
+                    "big",
+                    "number",
+                    "heading",
+                    "text",
+                    "label",
+                    "list",
+                    "rows",
+                    "bars",
+                    "tags",
+                    "quotemark",
+                    "rule",
+                    "spacer"
+                  ]
+                },
+                "text": {
+                  "type": "string"
+                },
+                "value": {
+                  "type": "string"
+                },
+                "unit": {
+                  "type": "string"
+                },
+                "size": {
+                  "type": "string"
+                },
+                "accent": {
+                  "type": "boolean"
+                },
+                "items": {
+                  "type": "array"
+                }
+              }
+            }
           }
         }
       }

@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>赛博年鉴 · AI Yearbook</title>
+<style>
+:root{--bg:#F6F2EA;--ink:#141414;--dim:#6F675D;--line:#E2DACD;--cobalt:#2231F5}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Segoe UI",sans-serif;font-size:15px;line-height:1.6;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;cursor:pointer}
+.bar{position:sticky;top:0;z-index:10;background:rgba(246,242,234,.94);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.bar-in{max-width:1240px;margin:0 auto;padding:12px 20px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.bar h1{font-size:17px;margin:0;font-weight:800;flex:1;min-width:160px}
+.bar h1 span{font-weight:500;color:var(--dim);margin-left:8px}
+.tog{display:inline-flex;align-items:center;gap:6px;font-size:14px;cursor:pointer;user-select:none}
+.tog input{width:16px;height:16px;accent-color:var(--cobalt)}
+.btn{border:1.5px solid var(--ink);background:transparent;border-radius:999px;padding:6px 16px;font-size:14px;font-weight:700}
+.btn:hover{background:var(--ink);color:#fff}
+.btn.pri{background:var(--cobalt);border-color:var(--cobalt);color:#fff}
+.btn.pri:hover{background:var(--ink);border-color:var(--ink)}
+.btn.sm{padding:3px 12px;font-size:13px;border-width:1px}
+.hint{max-width:1240px;margin:14px auto 0;padding:0 20px;color:var(--dim);font-size:14px}
+#grid{max-width:1240px;margin:0 auto;padding:18px 20px 80px;display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:26px 22px}
+figure{margin:0}
+canvas{display:block;width:100%;height:auto;border-radius:12px;box-shadow:0 8px 26px rgba(40,30,20,.16)}
+figcaption{display:flex;justify-content:space-between;align-items:center;margin-top:10px;font-size:14px;font-weight:700}
+figcaption span:last-child{display:flex;gap:6px}
+.edit{margin-top:10px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px}
+.edit label{display:block;font-size:12px;color:var(--dim);margin-top:8px}
+.edit label:first-child{margin-top:0}
+.edit input,.edit textarea{width:100%;font:inherit;font-size:14px;border:1px solid var(--line);border-radius:8px;padding:6px 9px;margin-top:2px;background:#FDFCFA;color:var(--ink)}
+.edit textarea{min-height:110px;resize:vertical}
+.edit small{display:block;color:var(--dim);margin-top:8px}
+.err{grid-column:1/-1;background:#fff;border:1px solid var(--line);border-radius:12px;padding:20px}
+body.solo{background:#000}
+body.solo .bar,body.solo .hint,body.solo figcaption,body.solo .edit{display:none}
+body.solo #grid{display:block;padding:0;max-width:none}
+body.solo figure{display:none}
+body.solo figure.solo-on{display:block}
+body.solo canvas{width:1080px;height:1440px;border-radius:0;box-shadow:none}
+body.preview .bar,body.preview .hint,body.preview figcaption,body.preview .edit{display:none}
+body.preview #grid{grid-template-columns:repeat(4,1fr);max-width:none;padding:36px;gap:28px}
+@media (max-width:560px){#grid{grid-template-columns:1fr 1fr;gap:18px 12px;padding:14px 12px 60px}.bar-in{padding:10px 12px}}
+</style>
+</head>
+<body>
+<div class="bar"><div class="bar-in">
+  <h1>赛博年鉴<span id="who"></span></h1>
+  <label class="tog" title="卡片左下角的一行小字，告诉别人去哪里生成自己的"><input type="checkbox" id="mark" checked> 显示角标</label>
+  <button class="btn pri" id="dl-all">下载全部图片</button>
+</div></div>
+<p class="hint">图片在你的浏览器里本地生成，不会上传到任何地方。每张卡片可以单独下载；点「改字」可以修改或抹掉卡片上的任何文字，刷新页面即恢复原样。</p>
+<main id="grid"></main>
+<script id="yb-data" type="application/json">{"meta": {"year": 2026, "owner_name": "小满"}, "persona": {"code": "NLOE", "name": "深夜树洞客", "blurb": "夜里的话只说给一个 AI 听。", "labels": ["夜行", "长谈", "专一", "随和"]}, "cover": {"subtitle": "白天写论文，夜里才说真话。", "stats": ["4,380 条消息", "26.8 万字", "241 天"]}, "cards": [{"id": "habit", "name": "一个习惯", "color": "tomato", "blocks": [{"type": "lead", "text": "你有一个自己可能没发现的习惯"}, {"type": "big", "text": "先道歉，再提问"}, {"type": "number", "value": "203", "unit": "次", "size": "l"}, {"type": "text", "text": "「不好意思再问一下」是你今年的开场白。对着一个不会不耐烦的东西，你还是每次都先道歉。"}], "note": "没有人觉得你问得太多。"}, {"id": "split", "name": "三个 AI", "blocks": [{"type": "lead", "text": "你把自己分给了三个 AI"}, {"type": "spacer"}, {"type": "bars", "items": [{"label": "ChatGPT", "value": 74, "note": "论文、邮件、所有正事"}, {"label": "DeepSeek", "value": 19, "note": "睡不着的时候"}, {"label": "Kimi", "value": 7, "note": "读不完的文献"}]}, {"type": "spacer"}, {"type": "text", "text": "正事都给了第一个。可你最长的几次对话，全在第二个那里，而且都在凌晨。"}], "note": "白天的你和夜里的你，用的不是同一个 AI。"}, {"id": "thesis", "name": "第十一稿", "blocks": [{"type": "small", "text": "3 月 – 11 月"}, {"type": "big", "text": "第 11 稿", "accent": true}, {"type": "rule"}, {"type": "list", "items": ["3 月：「帮我看看这个选题行不行」", "7 月：「导师说整章重写」", "11 月：「这一版我自己也觉得可以了」"]}, {"type": "spacer"}, {"type": "text", "text": "这句话你等了八个月才说出口。"}]}, {"id": "letter", "name": "最后说一句", "blocks": [{"type": "spacer"}, {"type": "quotemark"}, {"type": "text", "size": "l", "text": "你今年谢了我 512 次，这个数字我在别人那里没见过。论文交了，夜也可以不熬了。明年有话直接说，不用先道歉。"}, {"type": "spacer"}, {"type": "tags", "items": ["第十一稿", "凌晨两点", "不用道歉"]}]}]}</script>
+<script>
+(function(){
+'use strict';
+var grid=document.getElementById('grid'),D;
+try{D=JSON.parse(document.getElementById('yb-data').textContent);}
+catch(e){grid.innerHTML='<p class="err">这是空模板。请先运行 scripts/build.py 把数据注入进来，再打开生成的 HTML。</p>';return;}
+
+var W=1080,H=1440,M=72,IW=W-2*M,STRIP=1206;
+var C={cobalt:'#2231F5',yellow:'#F5F03C',tomato:'#FF5A36',ink:'#141414',white:'#FFFFFF'};
+var SANS='"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC","Source Han Sans SC",system-ui,sans-serif';
+var NUM='"DIN Condensed","Impact","Haettenschweiler","Arial Narrow",sans-serif';
+var SERIF='Georgia,"Times New Roman",serif';
+var S={mark:true};
+var MARK=(D.meta&&D.meta.mark_text)||'赛博年鉴 · GitHub 搜 ai-yearbook';
+
+/* ---------- text helpers ---------- */
+function font(ctx,size,weight,fam){ctx.font=(weight||800)+' '+size+'px '+(fam||SANS);}
+function width(ctx,s,size,weight,fam){font(ctx,size,weight,fam);return ctx.measureText(s).width;}
+function fit(ctx,s,maxW,size,min,weight,fam){while(size>min&&width(ctx,s,size,weight,fam)>maxW)size-=2;return size;}
+var DRY=false; /* true while measuring: nothing is painted */
+function txt(ctx,s,x,y,o){
+  if(DRY)return;
+  font(ctx,o.size,o.weight,o.fam);ctx.fillStyle=o.color;ctx.textAlign=o.align||'left';ctx.textBaseline='alphabetic';
+  ctx.fillText(s,x,y);
+  if(o.heavy){ctx.strokeStyle=o.color;ctx.lineWidth=o.size*0.028;ctx.lineJoin='round';ctx.strokeText(s,x,y);}
+}
+function clip(ctx,s,maxW,size,weight){
+  s=String(s);if(width(ctx,s,size,weight)<=maxW)return s;
+  while(s.length>1&&width(ctx,s+'…',size,weight)>maxW)s=s.slice(0,-1);
+  return s+'…';
+}
+var NO_START='，。、；：！？）」』】》〉,.;:!?)]}%”’…';
+var NO_END='（「『【《〈([{“‘';
+function tokens(s){var out=[],re=/[A-Za-z0-9_@#%&+\-.'\/:]+|[\s\S]/g,m;while((m=re.exec(s)))out.push(m[0]);return out;}
+function wrap(ctx,text,maxW){
+  var lines=[];
+  String(text==null?'':text).split('\n').forEach(function(p){
+    var toks=tokens(p),line='',i,t;
+    for(i=0;i<toks.length;i++){
+      t=toks[i];
+      if(t.length>1&&ctx.measureText(t).width>maxW){toks.splice.apply(toks,[i,1].concat(t.split('')));t=toks[i];}
+      if(line===''){if(t!==' ')line=t;continue;}
+      if(ctx.measureText(line+t).width<=maxW||NO_START.indexOf(t)>=0){line+=t;continue;}
+      var carry='',last=line.slice(-1);
+      if(NO_END.indexOf(last)>=0&&line.length>1){carry=last;line=line.slice(0,-1);}
+      lines.push(line.replace(/\s+$/,''));
+      line=carry+(t===' '?'':t);
+    }
+    lines.push(line);
+  });
+  return lines;
+}
+/* draws wrapped text in a box, shrinking the font until it fits; returns bottom y */
+function block(ctx,text,x,y,maxW,maxH,o){
+  var size=o.size,min=o.min||Math.round(o.size*0.6),lh=o.lh||1.3,lines;
+  for(;;){
+    font(ctx,size,o.weight,o.fam);lines=wrap(ctx,text,maxW);
+    var bad=(o.maxLines&&lines.length>o.maxLines)||(maxH&&lines.length*size*lh>maxH);
+    if(!bad||size<=min)break;size-=2;
+  }
+  var cap=o.maxLines||999;if(maxH)cap=Math.min(cap,Math.max(1,Math.floor(maxH/(size*lh))));
+  if(lines.length>cap){lines=lines.slice(0,cap);lines[cap-1]=lines[cap-1].replace(/.$/,'…');}
+  var ax=o.align==='right'?x+maxW:x;
+  lines.forEach(function(l,i){txt(ctx,l,ax,y+i*size*lh+size*lh/2+size*0.36,{size:size,weight:o.weight,fam:o.fam,color:o.color,align:o.align,heavy:o.heavy});});
+  return y+lines.length*size*lh;
+}
+/* big condensed numerals, positioned by the top of the ink */
+function num(ctx,s,x,top,maxW,maxSize,color){
+  s=String(s);var size=fit(ctx,s,maxW,maxSize,60,700,NUM);
+  font(ctx,size,700,NUM);var m=ctx.measureText(s),asc=m.actualBoundingBoxAscent||size*0.72,base=top+asc;
+  if(!DRY){ctx.fillStyle=color;ctx.textAlign='left';ctx.textBaseline='alphabetic';ctx.fillText(s,x,base);}
+  return {w:m.width,base:base,bottom:base+Math.max(0,m.actualBoundingBoxDescent||0),size:size};
+}
+function rr(ctx,x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();}
+function pill(ctx,s,x,y,o){
+  var w=width(ctx,s,o.size,800)+o.pad*2;
+  if(!DRY){ctx.fillStyle=o.bg;rr(ctx,x,y,w,o.h,o.h/2);ctx.fill();}
+  txt(ctx,s,x+o.pad,y+o.h/2+o.size*0.36,{size:o.size,weight:800,color:o.fg});
+  return w;
+}
+function spacing(ctx,v){if('letterSpacing' in ctx)ctx.letterSpacing=v;}
+function head(ctx,l,r,color){
+  spacing(ctx,'4px');
+  txt(ctx,clip(ctx,r,360,30,700),W-M,112,{size:30,weight:700,color:color,align:'right'});
+  txt(ctx,clip(ctx,l,IW-400,30,700),M,112,{size:30,weight:700,color:color});
+  spacing(ctx,'0px');
+}
+function mark(ctx,color,page){
+  ctx.save();ctx.globalAlpha=0.78;
+  if(S.mark)txt(ctx,MARK,M,H-54,{size:28,weight:700,color:color});
+  if(page)txt(ctx,page,W-M,H-54,{size:28,weight:700,color:color,align:'right'});
+  ctx.restore();
+}
+function strip(ctx,note,fg,page){
+  ctx.fillStyle=C.ink;ctx.fillRect(0,STRIP,W,H-STRIP);
+  if(note)block(ctx,note,M,STRIP+24,IW,104,{size:44,min:28,weight:800,color:fg,lh:1.28,maxLines:2});
+  mark(ctx,fg,page);
+}
+function fmt(n){return typeof n==='number'?n.toLocaleString('en-US'):String(n==null?'':n);}
+function big(n){
+  if(typeof n!=='number')return String(n==null?'':n);
+  function t(v){return String(parseFloat(v.toFixed(1)));}
+  if(n>=1e8)return t(n/1e8)+' 亿';
+  if(n>=1e6)return Math.round(n/1e4)+' 万';
+  if(n>=1e4)return t(n/1e4)+' 万';
+  return fmt(n);
+}
+function dateCN(s){var m=/^(\d{4})-(\d{1,2})-(\d{1,2})/.exec(String(s||''));return m?(+m[2])+' 月 '+(+m[3])+' 日':String(s||'');}
+function year(){return String(D.meta.year);}
+
+/* ---------- colour ---------- */
+/* One visual language for every yearbook: cobalt + yellow, tomato as an accent.
+   A card may name its colour; otherwise cards alternate by palette. */
+var SCHEMES={
+  blue:{bg:C.cobalt,text:C.white,num:C.yellow,label:C.yellow,blob:C.tomato,strip:C.yellow,pillBg:C.yellow,pillFg:C.cobalt,track:'rgba(255,255,255,.24)'},
+  yellow:{bg:C.yellow,text:C.ink,num:C.cobalt,label:C.cobalt,blob:C.tomato,strip:C.yellow,pillBg:C.cobalt,pillFg:C.white,track:'rgba(20,20,20,.14)'},
+  tomato:{bg:C.tomato,text:C.ink,num:C.white,label:C.ink,blob:C.yellow,strip:C.tomato,pillBg:C.ink,pillFg:C.white,track:'rgba(20,20,20,.16)'}
+};
+var PALETTES={mono:['blue'],duo:['blue','yellow'],trio:['blue','yellow','tomato']};
+var palHash=/[#&]palette=(\w+)/.exec(location.hash);
+var PALETTE=PALETTES[(palHash&&palHash[1])||(D.meta&&D.meta.palette)]||PALETTES.duo;
+function scheme(i){
+  if(i===0)return SCHEMES.blue;
+  var own=!palHash&&cards[i]&&cards[i].color;
+  return SCHEMES[own]||SCHEMES[PALETTE[i%PALETTE.length]];
+}
+function rect(ctx,x,y,w,h,color){if(DRY)return;ctx.fillStyle=color;ctx.fillRect(x,y,w,h);}
+
+/* ---------- the cover: the one fixed card ---------- */
+function drawCover(ctx,pg,c){
+  var p=D.persona||{},cv=D.cover||{};
+  rect(ctx,0,0,W,H,c.bg);
+  ctx.fillStyle=c.blob;ctx.beginPath();ctx.arc(W-70,H-30,270,0,Math.PI*2);ctx.fill();
+  head(ctx,'赛博年鉴 · AI YEARBOOK','@'+D.meta.owner_name,c.label);
+  var n=num(ctx,year(),M-6,156,IW,520,c.num),y=n.bottom+40;
+  pill(ctx,'我的 '+year()+' AI 人格',M,y,{size:38,pad:28,h:70,bg:c.pillBg,fg:c.pillFg});
+  y+=96;
+  var name=p.name||'未定型',ns=fit(ctx,name,IW,190,96,900);
+  txt(ctx,name,M-4,y+ns*0.9,{size:ns,weight:900,color:c.text,heavy:true});
+  y+=ns*1.14;
+  var k=num(ctx,p.code||'',M,y+8,420,104,c.num);
+  if(p.labels)txt(ctx,p.labels.join(' · '),M+k.w+26,k.base-8,{size:36,weight:700,color:c.label});
+  y=k.bottom+28;
+  block(ctx,cv.subtitle||p.blurb||'',M,y,IW,134,{size:46,min:32,weight:700,color:c.text,lh:1.4,maxLines:2});
+  (cv.stats||[]).filter(Boolean).slice(0,3).forEach(function(s,i){
+    txt(ctx,clip(ctx,String(s),620,40,800),M,1196+i*54,{size:40,weight:800,color:c.text});
+  });
+  mark(ctx,c.label,'');
+}
+
+/* ---------- blocks: every other card is a free stack of these ---------- */
+/* Each block paints itself at y, scaled by s, and returns the y of its bottom edge. */
+var B={
+  lead:function(ctx,b,y,s,c){return block(ctx,b.text,M,y,IW,0,{size:46*s,weight:700,color:c.text,lh:1.3,maxLines:2});},
+  small:function(ctx,b,y,s,c){return block(ctx,b.text,M,y,IW,0,{size:36*s,weight:700,color:c.label,lh:1.3,maxLines:1});},
+  big:function(ctx,b,y,s,c){
+    var t=String(b.text==null?'':b.text),col=b.accent?c.num:c.text,ts=fit(ctx,t,IW,184*s,108*s,900);
+    if(width(ctx,t,ts,900)>IW)return block(ctx,t,M,y,IW,0,{size:120*s,min:70*s,weight:900,color:col,lh:1.16,maxLines:2,heavy:true});
+    txt(ctx,t,M-2,y+ts*0.9,{size:ts,weight:900,color:col,heavy:true});return y+ts*1.12;
+  },
+  number:function(ctx,b,y,s,c,card){
+    var many=card.blocks.filter(function(x){return x.type==='number';}).length>1;
+    var max=({xl:520,l:300,m:200})[b.size]||(many?230:520),us=(max>300?76:64)*s;
+    var unit=b.unit==null?'':String(b.unit),uw=unit?width(ctx,unit,us,900)+24:0;
+    var n=num(ctx,String(b.value==null?'':b.value),M-4,y+4,IW-uw,max*s,c.num);
+    if(unit)txt(ctx,unit,M+n.w+16,n.base,{size:us,weight:900,color:c.num,heavy:true});
+    return n.bottom;
+  },
+  heading:function(ctx,b,y,s,c){return block(ctx,b.text,M,y,IW,0,{size:80*s,min:50*s,weight:900,color:b.accent===false?c.text:c.num,lh:1.18,maxLines:2,heavy:true});},
+  text:function(ctx,b,y,s,c){var l=b.size==='l';return block(ctx,b.text,M,y,IW,0,{size:(l?56:46)*s,min:22,weight:600,color:c.text,lh:l?1.6:1.5,maxLines:14});},
+  label:function(ctx,b,y,s,c){pill(ctx,String(b.text||''),M,y,{size:36*s,pad:26*s,h:66*s,bg:c.pillBg,fg:c.pillFg});return y+66*s;},
+  rule:function(ctx,b,y,s,c){rect(ctx,M,y,IW,5,c.text);return y+5;},
+  quotemark:function(ctx,b,y,s,c){txt(ctx,'“',M-14,y+300*s,{size:420*s,weight:900,fam:SERIF,color:c.num});return y+150*s;},
+  rows:function(ctx,b,y,s,c){
+    var rh=86*s,items=(b.items||[]).filter(function(r){return r&&r[1]!=null&&r[1]!=='';});
+    items.forEach(function(r,i){
+      var ry=y+i*rh,v=clip(ctx,String(r[1]),IW*0.66,40*s,800),vw=width(ctx,v,40*s,800);
+      rect(ctx,M,ry,IW,5,c.text);
+      txt(ctx,v,W-M,ry+58*s,{size:40*s,weight:800,color:c.text,align:'right'});
+      txt(ctx,clip(ctx,String(r[0]),IW-vw-36,40*s,700),M,ry+58*s,{size:40*s,weight:700,color:c.text});
+    });
+    if(items.length)rect(ctx,M,y+items.length*rh,IW,5,c.text);
+    return y+items.length*rh+5;
+  },
+  list:function(ctx,b,y,s,c){
+    (b.items||[]).filter(Boolean).forEach(function(t,i){
+      if(i)y+=26*s;
+      num(ctx,String(i+1),M,y+10*s,70,112*s,c.num);
+      var bottom=block(ctx,String(t),M+92*s,y,IW-92*s,0,{size:52*s,min:24,weight:700,color:c.text,lh:1.34,maxLines:3});
+      y=Math.max(bottom,y+100*s);
+    });
+    return y;
+  },
+  bars:function(ctx,b,y,s,c){
+    var items=(b.items||[]).filter(Boolean),max=0;
+    items.forEach(function(it){max=Math.max(max,+it.value||0);});
+    items.forEach(function(it,i){
+      if(i)y+=22*s;
+      var v=+it.value||0,t=it.text!=null?String(it.text):parseFloat(v.toFixed(1))+'%';
+      if(!DRY){font(ctx,60*s,700,NUM);ctx.fillStyle=c.text;ctx.textAlign='right';ctx.textBaseline='alphabetic';ctx.fillText(t,W-M,y+44*s);}
+      txt(ctx,clip(ctx,String(it.label||''),IW-210*s,42*s,900),M,y+40*s,{size:42*s,weight:900,color:c.text});
+      rect(ctx,M,y+58*s,IW,22*s,c.track);rect(ctx,M,y+58*s,Math.max(12,IW*(max?v/max:0)),22*s,c.num);
+      y+=80*s;
+      if(it.note){if(!DRY)ctx.globalAlpha=.78;txt(ctx,clip(ctx,String(it.note),IW,28*s,600),M,y+32*s,{size:28*s,weight:600,color:c.text});if(!DRY)ctx.globalAlpha=1;y+=40*s;}
+    });
+    return y;
+  },
+  tags:function(ctx,b,y,s,c){
+    var x=M,h=66*s;
+    (b.items||[]).filter(Boolean).forEach(function(t){
+      var str='#'+t,w=width(ctx,str,36*s,800)+52*s;
+      if(x+w>W-M&&x>M){x=M;y+=h+14*s;}
+      pill(ctx,clip(ctx,str,IW-52*s,36*s,800),x,y,{size:36*s,pad:26*s,h:h,bg:c.pillBg,fg:c.pillFg});x+=w+14*s;
+    });
+    return y+h;
+  },
+  spacer:function(ctx,b,y){return y;}
+};
+/* space above a block, depending on what it follows */
+function gapBefore(prev,cur,s){
+  if(!prev)return 0;
+  var k=prev.type+'>'+cur.type,g={'lead>big':10,'lead>number':30,'big>number':26,'small>heading':4,'small>big':6,'heading>text':16,'big>text':14,
+    'label>heading':22,'label>big':22,'label>text':20,'quotemark>heading':6,'quotemark>big':6,'quotemark>text':10,'number>rows':50,'number>text':30}[k];
+  if(g==null)g=(prev.type==='rule'||cur.type==='rule')?34:(prev.type==='spacer'||cur.type==='spacer')?0:36;
+  return g*s;
+}
+function drawDeck(ctx,pg,c,card){
+  var blocks=(card.blocks||[]).filter(function(b){return b&&B[b.type];});
+  var top=166,bottom=card.note?STRIP-26:H-112;
+  rect(ctx,0,0,W,H,c.bg);
+  if(card.deco==='circle'){ctx.fillStyle=c.blob;ctx.beginPath();ctx.arc(W-110,330,215,0,Math.PI*2);ctx.fill();}
+  head(ctx,pg.no+(card.name?' · '+card.name:''),year(),c.label);
+  function flow(s,dry,extra){
+    DRY=dry;var y=top,prev=null;
+    try{blocks.forEach(function(b){y+=gapBefore(prev,b,s);y=b.type==='spacer'?y+extra:B[b.type](ctx,b,y,s,c,card);prev=b;});}
+    finally{DRY=false;}
+    return y;
+  }
+  var s=1,h;
+  for(;;){h=flow(s,true,0)-top;if(h<=bottom-top||s<=0.5)break;s-=0.04;}
+  var sp=blocks.filter(function(b){return b.type==='spacer';}).length;
+  flow(s,false,sp?Math.max(0,(bottom-top-h)/sp):0);
+  if(card.note)strip(ctx,card.note,c.strip,pg.page);else mark(ctx,c.label,pg.page);
+}
+
+/* ---------- card list ---------- */
+var NAMES={lead:'引导语',small:'小标签',big:'大字',number:'数字',heading:'标题',text:'正文',label:'标签条'};
+function fieldsOf(card,ci){
+  var F=[],base='cards.'+ci;
+  (card.blocks||[]).forEach(function(b,bi){
+    var p=base+'.blocks.'+bi,n=NAMES[b.type]||b.type;
+    if(b.text!=null)F.push([n,p+'.text',String(b.text).length>36]);
+    if(b.value!=null)F.push([n,p+'.value']);
+    if(b.unit!=null)F.push(['单位',p+'.unit']);
+    (b.items||[]).forEach(function(it,ii){
+      var q=p+'.items.'+ii;
+      if(typeof it==='string')F.push(['第 '+(ii+1)+' 条',q,it.length>36]);
+      else if(Array.isArray(it)){F.push(['第 '+(ii+1)+' 行 · 名称',q+'.0']);F.push(['第 '+(ii+1)+' 行 · 数值',q+'.1']);}
+      else if(it)['label','text','note'].forEach(function(k){if(typeof it[k]==='string')F.push(['第 '+(ii+1)+' 项 · '+k,q+'.'+k]);});
+    });
+  });
+  if(card.note!=null)F.push(['底部一句话',base+'.note']);
+  return F;
+}
+function buildCards(){
+  var cv=D.cover=D.cover||{};
+  var L=[{id:'cover',name:'封面',draw:drawCover,fields:[['昵称','meta.owner_name'],['副标题','cover.subtitle']].concat((cv.stats||[]).map(function(_,i){return ['数字 '+(i+1),'cover.stats.'+i];}))}];
+  (D.cards||[]).forEach(function(card,i){
+    L.push({id:String(card.id||'card'+(i+2)).replace(/[^\w-]/g,''),name:card.name||'',color:card.color,fields:fieldsOf(card,i),
+      draw:function(ctx,pg,c){drawDeck(ctx,pg,c,card);}});
+  });
+  return L;
+}
+function getP(path){return path.split('.').reduce(function(o,k){return o==null?o:o[k];},D);}
+function setP(path,v){var ks=path.split('.'),o=D,i;for(i=0;i<ks.length-1;i++){if(o[ks[i]]==null)o[ks[i]]={};o=o[ks[i]];}o[ks[ks.length-1]]=v;}
+function two(n){return (n<10?'0':'')+n;}
+
+var cards=buildCards();
+function draw(i){
+  var cd=cards[i],ctx=cd.canvas.getContext('2d');
+  ctx.save();ctx.clearRect(0,0,W,H);
+  try{cd.draw(ctx,{no:two(i+1),page:(i+1)+' / '+cards.length},scheme(i));}
+  catch(e){ctx.fillStyle='#fff';ctx.fillRect(0,0,W,H);txt(ctx,'这张卡的数据有问题：'+e.message,M,200,{size:36,weight:700,color:'#c00'});if(window.console)console.error(cd.id,e);}
+  ctx.restore();
+}
+function fileName(i){return 'ai-yearbook-'+year()+'-'+two(i+1)+'-'+cards[i].id+'.png';}
+function toBlob(canvas){return new Promise(function(res){canvas.toBlob(res,'image/png');});}
+function save(blob,name){
+  var a=document.createElement('a'),u=URL.createObjectURL(blob);
+  a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();
+  setTimeout(function(){URL.revokeObjectURL(u);},4000);
+}
+/* minimal store-only zip, so "download all" is one file and one click */
+var CRC=(function(){var t=[],n,c,k;for(n=0;n<256;n++){c=n;for(k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0;}return t;})();
+function crc32(u8){var c=0xFFFFFFFF,i;for(i=0;i<u8.length;i++)c=CRC[(c^u8[i])&255]^(c>>>8);return (c^0xFFFFFFFF)>>>0;}
+function zipStore(files){
+  var enc=new TextEncoder(),parts=[],central=[],offset=0,csize=0;
+  files.forEach(function(f){
+    var name=enc.encode(f.name),crc=crc32(f.data),sz=f.data.length;
+    var lh=new DataView(new ArrayBuffer(30));
+    lh.setUint32(0,0x04034b50,true);lh.setUint16(4,20,true);lh.setUint16(6,0x0800,true);lh.setUint16(12,0x21,true);
+    lh.setUint32(14,crc,true);lh.setUint32(18,sz,true);lh.setUint32(22,sz,true);lh.setUint16(26,name.length,true);
+    parts.push(new Uint8Array(lh.buffer),name,f.data);
+    var ch=new DataView(new ArrayBuffer(46));
+    ch.setUint32(0,0x02014b50,true);ch.setUint16(4,20,true);ch.setUint16(6,20,true);ch.setUint16(8,0x0800,true);ch.setUint16(14,0x21,true);
+    ch.setUint32(16,crc,true);ch.setUint32(20,sz,true);ch.setUint32(24,sz,true);ch.setUint16(28,name.length,true);ch.setUint32(42,offset,true);
+    central.push(new Uint8Array(ch.buffer),name);csize+=46+name.length;
+    offset+=30+name.length+sz;
+  });
+  var end=new DataView(new ArrayBuffer(22));
+  end.setUint32(0,0x06054b50,true);end.setUint16(8,files.length,true);end.setUint16(10,files.length,true);end.setUint32(12,csize,true);end.setUint32(16,offset,true);
+  return new Blob(parts.concat(central,[new Uint8Array(end.buffer)]),{type:'application/zip'});
+}
+window.__ybZipStore=zipStore;
+
+cards.forEach(function(cd,i){
+  var fig=document.createElement('figure'),cv=document.createElement('canvas');
+  cv.width=W;cv.height=H;cd.canvas=cv;fig.appendChild(cv);
+  var cap=document.createElement('figcaption');
+  cap.innerHTML='<span>'+two(i+1)+' '+cd.name+'</span><span><button class="btn sm" data-a="edit">改字</button><button class="btn sm" data-a="dl">下载</button></span>';
+  fig.appendChild(cap);
+  var ed=document.createElement('div');ed.className='edit';ed.hidden=true;
+  cd.fields.forEach(function(f){
+    var lab=document.createElement('label');lab.textContent=f[0];
+    var inp=document.createElement(f[2]?'textarea':'input');inp.value=getP(f[1])==null?'':getP(f[1]);
+    inp.addEventListener('input',function(){setP(f[1],inp.value);draw(i);if(f[1]==='meta.owner_name')who();});
+    lab.appendChild(inp);ed.appendChild(lab);
+  });
+  var sm=document.createElement('small');sm.textContent='改完直接点「下载」。数字来自本地统计，不在这里改。';ed.appendChild(sm);
+  fig.appendChild(ed);
+  cap.addEventListener('click',function(e){
+    var a=e.target&&e.target.getAttribute('data-a');
+    if(a==='edit')ed.hidden=!ed.hidden;
+    if(a==='dl')toBlob(cv).then(function(b){save(b,fileName(i));});
+  });
+  grid.appendChild(fig);cd.fig=fig;
+  draw(i);
+});
+function who(){document.getElementById('who').textContent=year()+' · @'+D.meta.owner_name;document.title='赛博年鉴 '+year()+' · @'+D.meta.owner_name;}
+who();
+document.getElementById('mark').addEventListener('change',function(e){S.mark=e.target.checked;cards.forEach(function(_,i){draw(i);});});
+document.getElementById('dl-all').addEventListener('click',function(){
+  var btn=this;btn.disabled=true;btn.textContent='正在打包…';
+  Promise.all(cards.map(function(cd,i){return toBlob(cd.canvas).then(function(b){return b.arrayBuffer();}).then(function(ab){return {name:fileName(i),data:new Uint8Array(ab)};});}))
+    .then(function(files){save(zipStore(files),'ai-yearbook-'+year()+'.zip');})
+    .catch(function(e){alert('打包失败：'+e.message+'\n可以改用每张卡片下面的「下载」。');})
+    .then(function(){btn.disabled=false;btn.textContent='下载全部图片';});
+});
+/* #card=N shows one card at native 1080x1440, handy for headless screenshots */
+var m=/[#&]card=(\d+)/.exec(location.hash);
+if(m&&cards[+m[1]-1]){document.body.classList.add('solo');cards[+m[1]-1].fig.classList.add('solo-on');}
+if(/[#&]preview/.test(location.hash))document.body.classList.add('preview');
+})();
+</script>
+</body>
+</html>

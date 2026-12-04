@@ -11,11 +11,13 @@ format; it only makes reading a year of logs survivable:
 Use from a throwaway script:
 
     import sys; sys.path.insert(0, "<skill-dir>/scripts")
-    from yb_helpers import Report, iter_jsonl, load_json, parse_ts, pick, text_of, write_digest
+    from yb_helpers import (Report, iter_jsonl, load_json, parse_ts, pick, text_of,
+                            typed_units, estimate_tokens, write_digest)
 """
 
 import json
 import os
+import re
 import tempfile
 from collections import OrderedDict
 from datetime import datetime, timezone
@@ -233,6 +235,62 @@ def text_of(content):
     return ""
 
 
+_FENCE = re.compile(r"\x60{3}.*?\x60{3}|~{3}.*?~{3}", re.S)
+_INLINE = re.compile(r"\x60[^\x60\n]+\x60")
+_URL = re.compile(r"https?://\S+|www\.\S+")
+_PATH = re.compile(r"(?:[~.]{0,2}/[\w.@%+-]+){2,}/?|[A-Za-z]:\\\S+")
+_CJK = re.compile(r"[㐀-䶿一-鿿豈-﫿぀-ヿ가-힯]")
+_WORD = re.compile(r"[A-Za-z]+(?:['’][A-Za-z]+)?")
+
+
+def typed_units(text, cap=400):
+    """How much of this message the person actually wrote, in 字: one per CJK
+    character, one per Latin word. This is the only definition of
+    counts.typed_chars, so every source and every user is counted alike.
+
+    len(text) is the wrong measure: it counts every letter, space and symbol,
+    and a pasted stack trace or article outweighs a week of typing. So:
+      - fenced and inline code, URLs and file paths are dropped
+      - lines that are mostly symbols and digits (code, logs, tables) are dropped
+      - a message over 1,500 raw characters is treated as a paste with a short
+        instruction attached, and counts for at most 150
+      - any message counts for at most cap
+    """
+    if not text:
+        return 0
+    body = _FENCE.sub(" ", text)
+    body = _INLINE.sub(" ", body)
+    body = _URL.sub(" ", body)
+    body = _PATH.sub(" ", body)
+    total = 0
+    for line in body.splitlines():
+        line = line.strip()
+        if not line:
+            continue
+        cjk = len(_CJK.findall(line))
+        words = _WORD.findall(line)
+        prose = cjk + sum(len(w) for w in words) + line.count(" ")
+        if len(line) >= 20 and prose / len(line) < 0.6:
+            continue
+        total += cjk + len(words)
+    if len(text) > 1500:
+        cap = min(cap, 150)
+    return min(total, cap)
+
+
+def estimate_tokens(text):
+    """Rough token count for text from a source that records no usage (web
+    chat exports). About 1.5 tokens per CJK character and 1.3 per Latin word,
+    plus a quarter token per other character. It is an estimate and is shown
+    as one ("约"); do not use it where the tool reports real usage."""
+    if not text:
+        return 0
+    cjk = len(_CJK.findall(text))
+    words = _WORD.findall(text)
+    other = max(0, len(text) - cjk - sum(len(w) for w in words))
+    return int(cjk * 1.5 + len(words) * 1.3 + other * 0.25)
+
+
 def write_digest(path, digest):
     """Check the digest's own arithmetic, then write it as valid JSON, atomically.
 
@@ -250,6 +308,13 @@ def write_digest(path, digest):
     for key in ("night_messages", "short_messages", "pushback_messages"):
         if counts.get(key, 0) > counts.get("user_messages", 0):
             problems.append(key + " > user_messages")
+    if not isinstance(counts.get("typed_chars"), int):
+        problems.append("counts.typed_chars missing: sum typed_units(text) over user messages")
+    elif counts["typed_chars"] > 400 * counts.get("user_messages", 0):
+        problems.append("counts.typed_chars is larger than typed_units can produce")
+    if counts.get("tokens") and counts.get("tokens_basis") not in ("reported", "estimated"):
+        problems.append('counts.tokens needs counts.tokens_basis: "reported" (the tool\'s own usage numbers) '
+                        'or "estimated" (estimate_tokens over the text)')
     year = str(digest.get("year"))
     stray = [d for d in by_date if not str(d).startswith(year + "-")]
     if stray:
