@@ -1,0 +1,16 @@
+# Private working files: raw exports, digests, scripts, data (never commit)
+.yearbook/
+*.zip
+*.tar.gz
+
+# Generated personal yearbooks
+/ai-yearbook-*.html
+/ai-yearbook-*.png
+
+# OS and editor
+.DS_Store
+Thumbs.db
+__pycache__/
+*.pyc
+.venv/
+node_modules/

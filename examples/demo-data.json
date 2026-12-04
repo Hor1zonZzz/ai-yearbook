@@ -1,0 +1,135 @@
+{
+  "meta": {
+    "year": 2026,
+    "owner_name": "Lin",
+    "generated_at": "2026-12-04",
+    "sources_used": [
+      "Claude Code",
+      "ChatGPT",
+      "DeepSeek",
+      "Claude",
+      "Codex CLI"
+    ]
+  },
+  "facts": {
+    "totals": {
+      "conversations": 1842,
+      "user_messages": 14286,
+      "user_chars": 2964000,
+      "active_days": 318,
+      "longest_streak_days": 47,
+      "thanks_messages": 64,
+      "pushback_messages": 325
+    },
+    "book_equivalent": "相当于 3.4 套《三体》",
+    "axes": {
+      "night_pct": 14.8,
+      "short_msg_pct": 61.5,
+      "top_source_share": 34.2,
+      "pushback_rate": 2.3
+    },
+    "sources": [
+      {
+        "name": "Claude Code",
+        "share_pct": 34.2,
+        "conversations": 630,
+        "role_tag": "主力写码，深夜改 Bug"
+      },
+      {
+        "name": "ChatGPT",
+        "share_pct": 25.8,
+        "conversations": 475,
+        "role_tag": "查资料，什么都问"
+      },
+      {
+        "name": "DeepSeek",
+        "share_pct": 18.9,
+        "conversations": 348,
+        "role_tag": "中文长文和闲聊"
+      },
+      {
+        "name": "Claude",
+        "share_pct": 12.6,
+        "conversations": 232,
+        "role_tag": "改方案，审稿"
+      },
+      {
+        "name": "Codex CLI",
+        "share_pct": 8.5,
+        "conversations": 157,
+        "role_tag": "跑脚本和测试"
+      }
+    ],
+    "late_night": {
+      "latest_time": "03:41",
+      "latest_date": "2026-09-18",
+      "night_pct": 14.8,
+      "topic": "支付网关的并发锁，以及要不要去云南开咖啡馆"
+    },
+    "catchphrases": [
+      {
+        "phrase": "帮我看看",
+        "count": 318
+      },
+      {
+        "phrase": "不对，重写",
+        "count": 142
+      },
+      {
+        "phrase": "太长了简短点",
+        "count": 96
+      },
+      {
+        "phrase": "你再仔细想想",
+        "count": 87
+      },
+      {
+        "phrase": "别废话直接给代码",
+        "count": 53
+      }
+    ],
+    "ai_catchphrase": {
+      "phrase": "你说得对",
+      "count": 1203,
+      "runners": [
+        {
+          "phrase": "好问题",
+          "count": 412
+        },
+        {
+          "phrase": "抱歉，我的疏忽",
+          "count": 287
+        },
+        {
+          "phrase": "让我重新检查一下",
+          "count": 196
+        }
+      ]
+    },
+    "projects": {
+      "started": 47,
+      "alive": 9,
+      "one_day": 21,
+      "longest": {
+        "name": "payment-gateway",
+        "days": 63
+      }
+    }
+  },
+  "copy": {
+    "persona_subtitle": "话很短，要求很高，睡得很晚。",
+    "bill_note": "296 万字，相当于 3.4 套《三体》。",
+    "map_note": "写码找本地的，聊天找网页的，谁也没闲着。",
+    "night_note": "锁修好了，咖啡馆没开。",
+    "phrase_note": "「帮我看看」318 次，「谢谢」64 次。",
+    "ai_phrase_note": "它说了 1,203 次「你说得对」，其中不少次你并不对。",
+    "projects_note": "47 个开头，9 个还在继续。开头本身也算数。",
+    "letter_title": "给 Lin 的年终留言",
+    "letter_body": "这一年你问得很快，改得很细。凌晨三点还在和并发锁较劲，转头又认真研究番茄炒蛋先放糖还是先放盐。你很少说谢谢，但每一个被你改到第五版的方案，最后都上线了。明年少熬一点夜，其余照旧。",
+    "tags": [
+      "凌晨在线",
+      "五版起步",
+      "番茄炒蛋"
+    ]
+  }
+}

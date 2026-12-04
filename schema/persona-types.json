@@ -1,0 +1,123 @@
+{
+  "_note": "v0 阈值是经验估计，尚未用大样本校准。改阈值只改这里，merge.py / build.py 都读这个文件。",
+  "axes": [
+    {
+      "key": "night_pct",
+      "desc": "本地时区 23:00–04:59 的用户消息占全年用户消息的百分比",
+      "threshold": 10,
+      "high": {
+        "letter": "N",
+        "label": "夜行"
+      },
+      "low": {
+        "letter": "D",
+        "label": "日间"
+      }
+    },
+    {
+      "key": "short_msg_pct",
+      "desc": "少于 30 个字符的用户消息占比（百分比）",
+      "threshold": 50,
+      "high": {
+        "letter": "S",
+        "label": "短令"
+      },
+      "low": {
+        "letter": "L",
+        "label": "长谈"
+      }
+    },
+    {
+      "key": "top_source_share",
+      "desc": "用得最多的那个 AI 占全部用户消息的百分比",
+      "threshold": 70,
+      "high": {
+        "letter": "O",
+        "label": "专一"
+      },
+      "low": {
+        "letter": "M",
+        "label": "多栖"
+      }
+    },
+    {
+      "key": "pushback_rate",
+      "desc": "含否定/要求重做的用户消息占比（百分比），词表见 references/analysis-guide.md",
+      "threshold": 2,
+      "high": {
+        "letter": "R",
+        "label": "较真"
+      },
+      "low": {
+        "letter": "E",
+        "label": "随和"
+      }
+    }
+  ],
+  "types": {
+    "NSOR": {
+      "name": "深夜监工",
+      "blurb": "半夜只说三个字：再来。"
+    },
+    "NSOE": {
+      "name": "夜班搭子",
+      "blurb": "话不多，夜里一起把活干完。"
+    },
+    "NSMR": {
+      "name": "凌晨总指挥",
+      "blurb": "凌晨调度一屋子 AI。"
+    },
+    "NSME": {
+      "name": "夜猫游牧民",
+      "blurb": "夜里逛遍每个 AI，哪家都行。"
+    },
+    "NLOR": {
+      "name": "熬夜辩手",
+      "blurb": "不聊到它认错不睡。"
+    },
+    "NLOE": {
+      "name": "深夜树洞客",
+      "blurb": "夜里的话只说给一个 AI 听。"
+    },
+    "NLMR": {
+      "name": "午夜评审团",
+      "blurb": "同一个问题，半夜问遍所有 AI。"
+    },
+    "NLME": {
+      "name": "夜谈漫游者",
+      "blurb": "夜越深，聊得越远。"
+    },
+    "DSOR": {
+      "name": "金牌甲方",
+      "blurb": "需求明确，标准很高。"
+    },
+    "DSOE": {
+      "name": "高效搭档",
+      "blurb": "一句话交代，一次过。"
+    },
+    "DSMR": {
+      "name": "多线包工头",
+      "blurb": "同时开工，谁慢换谁。"
+    },
+    "DSME": {
+      "name": "工具箱达人",
+      "blurb": "什么活用什么 AI，顺手就行。"
+    },
+    "DLOR": {
+      "name": "细节控导师",
+      "blurb": "讲得很细，改得更细。"
+    },
+    "DLOE": {
+      "name": "长情笔友",
+      "blurb": "认真写每一条，认准一个聊。"
+    },
+    "DLMR": {
+      "name": "圆桌主持人",
+      "blurb": "让每个 AI 都发言，再逐个追问。"
+    },
+    "DLME": {
+      "name": "好奇心收藏家",
+      "blurb": "想到什么问什么，问谁都行。"
+    }
+  }
+}

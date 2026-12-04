@@ -1,0 +1,329 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "AI Yearbook data file",
+  "description": "Written by scripts/merge.py (meta, facts, persona) and completed by the agent (meta.owner_name, copy). scripts/build.py validates it and injects these four blocks into templates/yearbook.html. Optional facts decide which cards exist: late_night -> 深夜时刻, ai_catchphrase -> AI 的口头禅, projects -> 年度项目.",
+  "type": "object",
+  "required": [
+    "meta",
+    "facts",
+    "copy"
+  ],
+  "properties": {
+    "meta": {
+      "type": "object",
+      "required": [
+        "year",
+        "owner_name"
+      ],
+      "properties": {
+        "year": {
+          "type": "integer"
+        },
+        "owner_name": {
+          "type": "string",
+          "description": "Nickname on the cover. Set by the agent."
+        },
+        "generated_at": {
+          "type": "string"
+        },
+        "sources_used": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "mark_text": {
+          "type": "string",
+          "description": "Optional override for the credit line on each card."
+        }
+      }
+    },
+    "facts": {
+      "type": "object",
+      "required": [
+        "totals",
+        "axes",
+        "sources",
+        "catchphrases"
+      ],
+      "properties": {
+        "totals": {
+          "type": "object",
+          "required": [
+            "conversations",
+            "user_messages",
+            "active_days"
+          ],
+          "properties": {
+            "conversations": {
+              "type": "integer"
+            },
+            "user_messages": {
+              "type": "integer"
+            },
+            "user_chars": {
+              "type": "integer"
+            },
+            "active_days": {
+              "type": "integer"
+            },
+            "longest_streak_days": {
+              "type": "integer"
+            },
+            "thanks_messages": {
+              "type": "integer"
+            },
+            "pushback_messages": {
+              "type": "integer"
+            },
+            "tokens": {
+              "type": "integer"
+            }
+          }
+        },
+        "book_equivalent": {
+          "type": "string"
+        },
+        "axes": {
+          "type": "object",
+          "description": "The four numbers the persona type is computed from. Thresholds live in schema/persona-types.json.",
+          "required": [
+            "night_pct",
+            "short_msg_pct",
+            "top_source_share",
+            "pushback_rate"
+          ],
+          "properties": {
+            "night_pct": {
+              "type": "number"
+            },
+            "short_msg_pct": {
+              "type": "number"
+            },
+            "top_source_share": {
+              "type": "number"
+            },
+            "pushback_rate": {
+              "type": "number"
+            }
+          }
+        },
+        "sources": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": [
+              "name",
+              "share_pct"
+            ],
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "share_pct": {
+                "type": "number"
+              },
+              "conversations": {
+                "type": "integer"
+              },
+              "role_tag": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "catchphrases": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "phrase",
+              "count"
+            ],
+            "properties": {
+              "phrase": {
+                "type": "string"
+              },
+              "count": {
+                "type": "integer",
+                "minimum": 0
+              }
+            }
+          },
+          "minItems": 1
+        },
+        "late_night": {
+          "type": "object",
+          "required": [
+            "latest_time"
+          ],
+          "properties": {
+            "latest_time": {
+              "type": "string"
+            },
+            "latest_date": {
+              "type": "string"
+            },
+            "night_pct": {
+              "type": "number"
+            },
+            "topic": {
+              "type": "string"
+            }
+          }
+        },
+        "ai_catchphrase": {
+          "type": "object",
+          "required": [
+            "phrase",
+            "count"
+          ],
+          "properties": {
+            "phrase": {
+              "type": "string"
+            },
+            "count": {
+              "type": "integer"
+            },
+            "runners": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": [
+                  "phrase",
+                  "count"
+                ],
+                "properties": {
+                  "phrase": {
+                    "type": "string"
+                  },
+                  "count": {
+                    "type": "integer",
+                    "minimum": 0
+                  }
+                }
+              }
+            }
+          }
+        },
+        "projects": {
+          "type": "object",
+          "required": [
+            "started"
+          ],
+          "properties": {
+            "started": {
+              "type": "integer"
+            },
+            "alive": {
+              "type": "integer",
+              "description": "Active in the last 30 days."
+            },
+            "one_day": {
+              "type": "integer"
+            },
+            "longest": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string"
+                },
+                "days": {
+                  "type": "integer"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "persona": {
+      "type": "object",
+      "description": "Computed by the scripts from facts.axes. Do not write by hand.",
+      "properties": {
+        "code": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "blurb": {
+          "type": "string"
+        },
+        "labels": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "copy": {
+      "type": "object",
+      "description": "Written by the agent. See references/writing-guide.md.",
+      "required": [
+        "persona_subtitle",
+        "letter_title",
+        "letter_body",
+        "tags"
+      ],
+      "properties": {
+        "persona_subtitle": {
+          "type": "string",
+          "maxLength": 26,
+          "description": "Cover"
+        },
+        "bill_note": {
+          "type": "string",
+          "maxLength": 36,
+          "description": "年度账单"
+        },
+        "map_note": {
+          "type": "string",
+          "maxLength": 36,
+          "description": "AI 分工"
+        },
+        "night_note": {
+          "type": "string",
+          "maxLength": 36,
+          "description": "深夜时刻"
+        },
+        "phrase_note": {
+          "type": "string",
+          "maxLength": 36,
+          "description": "年度口头禅"
+        },
+        "ai_phrase_note": {
+          "type": "string",
+          "maxLength": 36,
+          "description": "AI 的口头禅"
+        },
+        "projects_note": {
+          "type": "string",
+          "maxLength": 36,
+          "description": "年度项目"
+        },
+        "letter_title": {
+          "type": "string",
+          "maxLength": 18,
+          "description": "AI 眼中的你"
+        },
+        "letter_body": {
+          "type": "string",
+          "maxLength": 130,
+          "description": "AI 眼中的你"
+        },
+        "tags": {
+          "type": "array",
+          "minItems": 3,
+          "maxItems": 3,
+          "items": {
+            "type": "string",
+            "maxLength": 6
+          }
+        }
+      }
+    }
+  }
+}

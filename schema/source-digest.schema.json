@@ -1,0 +1,308 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "AI Yearbook source digest",
+  "description": "One file per source, written by an explorer to .yearbook/digests/<source_id>.json. Metric definitions are in references/analysis-guide.md. scripts/merge.py reads these files.",
+  "type": "object",
+  "required": [
+    "source_id",
+    "display_name",
+    "category",
+    "year",
+    "counts",
+    "by_date",
+    "parse_report"
+  ],
+  "properties": {
+    "source_id": {
+      "type": "string",
+      "description": "Lowercase id used as the file name: claude-code, codex, cursor, pi, omp, antigravity, chatgpt, claude, deepseek, gemini ..."
+    },
+    "display_name": {
+      "type": "string",
+      "description": "Name shown on the AI 分工 card, e.g. \"Claude Code\"."
+    },
+    "category": {
+      "enum": [
+        "local-agent",
+        "web-chat"
+      ]
+    },
+    "year": {
+      "type": "integer"
+    },
+    "provenance": {
+      "type": "object",
+      "properties": {
+        "paths_scanned": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "date_range": {
+          "type": "object",
+          "properties": {
+            "earliest": {
+              "type": "string"
+            },
+            "latest": {
+              "type": "string"
+            }
+          }
+        },
+        "notes": {
+          "type": "string",
+          "description": "Anything unusual: missing timestamps, gaps, partly understood format."
+        }
+      }
+    },
+    "counts": {
+      "type": "object",
+      "required": [
+        "conversations",
+        "user_messages",
+        "user_chars",
+        "night_messages",
+        "short_messages",
+        "pushback_messages",
+        "thanks_messages"
+      ],
+      "properties": {
+        "conversations": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "user_messages": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "user_chars": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Capped at 2,000 characters per message."
+        },
+        "night_messages": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Local hour 23 or 0-4."
+        },
+        "short_messages": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Shorter than 30 characters."
+        },
+        "pushback_messages": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "thanks_messages": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "tokens": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Optional. Input + output tokens, cache reads excluded."
+        }
+      }
+    },
+    "by_date": {
+      "type": "object",
+      "description": "YYYY-MM-DD (local time) -> user messages that day. Values add up to counts.user_messages.",
+      "additionalProperties": {
+        "type": "integer",
+        "minimum": 0
+      }
+    },
+    "latest_night": {
+      "type": "object",
+      "required": [
+        "time",
+        "date"
+      ],
+      "properties": {
+        "time": {
+          "type": "string",
+          "pattern": "^\\d{2}:\\d{2}$"
+        },
+        "date": {
+          "type": "string"
+        },
+        "topic": {
+          "type": "string",
+          "maxLength": 30,
+          "description": "Your description of the session, not a quote."
+        }
+      }
+    },
+    "catchphrases": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "phrase",
+          "count"
+        ],
+        "properties": {
+          "phrase": {
+            "type": "string"
+          },
+          "count": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      },
+      "maxItems": 10,
+      "description": "What the user types most."
+    },
+    "ai_catchphrases": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "phrase",
+          "count"
+        ],
+        "properties": {
+          "phrase": {
+            "type": "string"
+          },
+          "count": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      },
+      "maxItems": 5,
+      "description": "What the assistant says most. Omit when there is no assistant text."
+    },
+    "projects": {
+      "type": "array",
+      "description": "Local agents only. One entry per working directory.",
+      "items": {
+        "type": "object",
+        "required": [
+          "name",
+          "first_date",
+          "last_date",
+          "active_days"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Last path segment only."
+          },
+          "first_date": {
+            "type": "string"
+          },
+          "last_date": {
+            "type": "string"
+          },
+          "active_days": {
+            "type": "integer",
+            "minimum": 1
+          }
+        }
+      }
+    },
+    "role_tag": {
+      "type": "string",
+      "maxLength": 12,
+      "description": "What this source was mostly used for."
+    },
+    "samples": {
+      "type": "array",
+      "maxItems": 30,
+      "description": "Short user messages for hearing the voice. Stay in the digest; never copied into yearbook-data.json.",
+      "items": {
+        "type": "object",
+        "required": [
+          "text"
+        ],
+        "properties": {
+          "date": {
+            "type": "string"
+          },
+          "text": {
+            "type": "string",
+            "maxLength": 120
+          }
+        }
+      }
+    },
+    "parse_report": {
+      "type": "object",
+      "description": "How much of the source was actually read. Produced by Report.to_dict() in scripts/yb_helpers.py. merge.py warns on lost records, unparsed files, unrecognised shapes and month-long gaps.",
+      "required": [
+        "files_seen",
+        "files_parsed",
+        "records_seen",
+        "records_skipped",
+        "records_unrecognized"
+      ],
+      "properties": {
+        "files_seen": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "files_parsed": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "records_seen": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "records_skipped": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Could not be parsed at all (invalid JSON, truncated line)."
+        },
+        "records_unrecognized": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Parsed, but the script did not know what the record was."
+        },
+        "errors": {
+          "type": "object",
+          "description": "Reason -> count.",
+          "additionalProperties": {
+            "type": "integer"
+          }
+        },
+        "shapes": {
+          "type": "array",
+          "description": "One entry per distinct record shape. More than one message-bearing shape means the format changed during the year.",
+          "items": {
+            "type": "object",
+            "properties": {
+              "shape": {
+                "type": "string"
+              },
+              "count": {
+                "type": "integer"
+              },
+              "known": {
+                "type": "integer",
+                "description": "How many of these the script recognised."
+              },
+              "first": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "last": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
